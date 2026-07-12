@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "pass": { "type": "boolean" },
+    "score": { "type": "integer", "description": "0-100 overall vs the rubric" },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "criterion": { "type": "string" },
+          "pass": { "type": "boolean" },
+          "evidence": { "type": "string", "description": "what in the artifact supports this verdict" },
+          "fix": { "type": "string", "description": "concrete suggestion if failed, else empty string" }
+        },
+        "required": ["criterion", "pass", "evidence", "fix"],
+        "additionalProperties": false
+      }
+    },
+    "summary": { "type": "string" }
+  },
+  "required": ["pass", "score", "criteria", "summary"],
+  "additionalProperties": false
+}
