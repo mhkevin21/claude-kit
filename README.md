@@ -25,6 +25,56 @@ automation workspace (all client names, credentials, account IDs, and pricing re
 - `web-researcher` — web research agent with cross-verification habits and an
   outbound-privacy rule (never put private names/prices/IDs into search queries).
 
+### `.claude/statusline.py` — multi-vendor usage status line
+
+A single status line showing how much of each vendor's plan you have left, so you
+find out you are near a cap before a request fails rather than after:
+
+```
+Fable 5 │ 🧠 118k/1M (12%) │ 💰 $4.12 │ ⏱ 1h04m
+Claude   5h ██████░░░░ 53%   wk █░░░░░░░░░  6%   Fable █░░░░░░░░░  9%   ⟳ 5h in 2h27m · wk in 2d06h
+Codex    5h ███░░░░░░░ 27%   wk ░░░░░░░░░░  4%   ⟳ 5h in 1h12m
+Gemini   api █░░░░░░░░░  6%   (14/250 req)   cli 3/1000   ⟳ day in 7h41m PT
+```
+
+Each vendor exposes its usage differently, so each row is sourced differently:
+
+- **Claude** — live plan utilization from Anthropic's OAuth usage endpoint (the same
+  numbers `/usage` shows), including the 5-hour window, the weekly window, and any
+  per-model weekly cap, each with a reset countdown. The OAuth token is read locally,
+  sent only to `api.anthropic.com`, and never written anywhere; responses cache 60s.
+- **Codex** — the rate-limit percentages the OpenAI backend returned on the last
+  request, recovered from the newest `~/.codex/sessions` rollout file. Handles the
+  exhausted-and-out-of-credits shape, where the newest record carries no percentages.
+- **Gemini** — counted locally, because Google publishes no remaining-quota API on any
+  auth path and has no weekly window at all (only per-minute and per-day). The two
+  daily buckets are tracked separately because they are genuinely different
+  allowances: `api` is the API key the MCP server below spends (250/day on the free
+  tier), `cli` is the Gemini CLI's own personal-account quota (1000/day free, 1500 on
+  AI Pro, 2000 on Ultra). Both are lower bounds.
+
+Requires Python 3.9+. Wire it up in `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "python ~/.claude/statusline.py", "refreshInterval": 60 }
+```
+
+### `.claude/mcp-servers/gemini-mcp.js`
+
+A dependency-free MCP stdio server exposing an `ask_gemini` tool — a second opinion
+from a different model family for cross-checking code, designs, or reasoning. Speaks
+JSON-RPC 2.0 directly over stdin/stdout, so it needs Node and nothing else. The API
+key comes from `GEMINI_API_KEY` in the environment and is never hardcoded. Every call
+is appended to `~/.gemini/claude-mcp-usage.jsonl`, which is what feeds the `api`
+counter in the status line above — those requests are invisible to the Gemini CLI's
+own logs, so without this they go unmetered.
+
+```json
+"mcpServers": { "gemini": { "type": "stdio", "command": "node",
+  "args": ["~/.claude/mcp-servers/gemini-mcp.js"],
+  "env": { "GEMINI_API_KEY": "..." } } }
+```
+
 ### `prompts/`
 
 - `universal-assistant-system-prompt-kr.md` — universal Korean assistant system prompt
@@ -52,6 +102,10 @@ Copy `.claude/` into any project root (or merge into an existing `.claude/`). Sk
 autoload in Claude Code; the agent goes to `.claude/agents/`. Some skills reference
 project structure (a `vault/`, `rubrics/`, `wargames/` folder) — create those or adapt
 the paths on first use.
+
+`statusline.py` and `mcp-servers/` are the exception: they are user-level, not
+per-project. Put them in `~/.claude/` and register them in `~/.claude/settings.json`
+once, as shown above, rather than copying them into each project.
 
 ## Provenance
 
