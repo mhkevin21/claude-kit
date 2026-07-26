@@ -1,8 +1,8 @@
 # Claude Agent Kit
 
 A personal, portable collection of Claude Code skills, agents, prompts, and an
-AI/agent-methodology knowledge wiki — extracted and sanitized from a production
-automation workspace (all client names, credentials, account IDs, and pricing removed).
+AI/agent-methodology knowledge wiki — extracted from a private workspace, with all
+identifiers, credentials, and business-specific content removed.
 
 ## What's here
 
@@ -69,11 +69,22 @@ is appended to `~/.gemini/claude-mcp-usage.jsonl`, which is what feeds the `api`
 counter in the status line above — those requests are invisible to the Gemini CLI's
 own logs, so without this they go unmetered.
 
+Register it in your **user-level** `~/.claude/settings.json`:
+
 ```json
 "mcpServers": { "gemini": { "type": "stdio", "command": "node",
   "args": ["~/.claude/mcp-servers/gemini-mcp.js"],
   "env": { "GEMINI_API_KEY": "..." } } }
 ```
+
+> **Do not put the key in a project-level `.claude/settings.json`.** Project settings
+> get committed, and that is exactly how API keys end up in public repositories. Keep
+> it in `~/.claude/settings.json` or export `GEMINI_API_KEY` from your shell profile.
+> The bundled `.gitignore` covers the usual offenders, but it cannot protect a file in
+> someone else's repo.
+
+Note that prompts sent through this tool — including any code pasted inline — go to
+Google under your API key.
 
 ### `prompts/`
 
@@ -109,6 +120,6 @@ once, as shown above, rather than copying them into each project.
 
 ## Provenance
 
-Extracted 2026-07-10. Sanitization: company/client names, QBO realm + credential IDs,
-customer item codes, prices, and personal paths removed; company-specific "Relevance"
-sections stripped from wiki pages; four company-domain expert agents excluded entirely.
+Extracted 2026-07-10 from a private workspace. All identifiers, credentials, account
+references, and business-specific content were removed; domain-specific material was
+excluded rather than rewritten.

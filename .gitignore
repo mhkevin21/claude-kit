@@ -1,1 +1,17 @@
 .DS_Store
+
+# Never commit these — they hold credentials or account state, and this repo is
+# meant to be copied into other projects where a stray commit would publish them.
+.credentials.json
+.claude/.credentials.json
+settings.json
+.claude/settings.json
+settings.local.json
+.claude/settings.local.json
+.env
+.env.*
+
+# Local runtime artifacts of statusline.py / gemini-mcp.js
+statusline-cache.json
+claude-mcp-usage.jsonl
+*.jsonl
